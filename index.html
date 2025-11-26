@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Bubble Wrap - for mariem</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            animation: slideDown 0.5s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .title {
+            font-size: 1.7rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .stats {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 0.5rem 1rem;
+            background: rgba(102, 126, 234, 0.1);
+            border-radius: 10px;
+            transition: transform 0.3s ease;
+        }
+
+        .stat-item:hover {
+            transform: translateY(-2px);
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .combo-indicator {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 3rem;
+            font-weight: bold;
+            color: white;
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+            pointer-events: none;
+            opacity: 0;
+            z-index: 200;
+        }
+
+        .combo-active {
+            animation: comboFlash 0.5s ease-out;
+        }
+
+        @keyframes comboFlash {
+            0% {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(0.5);
+            }
+            50% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1.2);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(1);
+            }
+        }
+
+        .controls {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.5rem 1.2rem;
+            border: none;
+            border-radius: 25px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn:before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .btn:hover:before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .bubble-container {
+            flex: 1;
+            padding: 2rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        .bubble-wrap {
+            display: grid;
+            gap: 4px;
+            padding: 2rem;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            backdrop-filter: blur(5px);
+            position: relative;
+        }
+
+        .bubble {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #ffffff, #e0e0e0);
+            box-shadow: 
+                inset -3px -3px 6px rgba(0, 0, 0, 0.2),
+                inset 3px 3px 6px rgba(255, 255, 255, 0.7),
+                2px 2px 4px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            transition: all 0.1s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .bubble:before {
+            content: '';
+            position: absolute;
+            top: 15%;
+            left: 20%;
+            width: 30%;
+            height: 30%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.9), transparent);
+            border-radius: 50%;
+        }
+
+        .bubble:hover:not(.popped) {
+            transform: scale(1.05);
+            box-shadow: 
+                inset -3px -3px 7px rgba(0, 0, 0, 0.25),
+                inset 3px 3px 7px rgba(255, 255, 255, 0.9),
+                3px 3px 6px rgba(0, 0, 0, 0.15);
+        }
+
+        .bubble.popping {
+            animation: pop 0.3s ease-out forwards;
+        }
+
+        @keyframes pop {
+            0% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.3);
+                opacity: 0.7;
+            }
+            100% {
+                transform: scale(0);
+                opacity: 0;
+            }
+        }
+
+        .bubble.popped {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .bubble.regenerating {
+            animation: regenerate 0.5s ease-out forwards;
+        }
+
+        @keyframes regenerate {
+            0% {
+                transform: scale(0);
+                opacity: 0;
+            }
+            50% {
+                transform: scale(1.1);
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .particle {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: radial-gradient(circle, #667eea, #764ba2);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: particleFly 0.7s ease-out forwards;
+        }
+
+        @keyframes particleFly {
+            0% {
+                transform: translate(0, 0) scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(var(--x), var(--y)) scale(0);
+                opacity: 0;
+            }
+        }
+
+        .style-selector {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .style-btn {
+            padding: 0.4rem 0.7rem;
+            border: 2px solid #667eea;
+            background: white;
+            color: #667eea;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .style-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .style-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 3px 10px rgba(102, 126, 234, 0.3);
+        }
+
+        .bubble.glass {
+            background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.9), rgba(200, 200, 255, 0.3));
+            box-shadow: 
+                inset -2px -2px 5px rgba(0, 0, 0, 0.1),
+                inset 2px 2px 5px rgba(255, 255, 255, 0.5),
+                0 0 10px rgba(102, 126, 234, 0.3);
+        }
+
+        .bubble.neon {
+            background: radial-gradient(circle at 30% 30%, #00ffff, #0070ff);
+            box-shadow: 
+                inset -2px -2px 5px rgba(0, 0, 0, 0.2),
+                inset 2px 2px 5px rgba(255, 255, 255, 0.3),
+                0 0 20px #00ffff,
+                0 0 40px #0070ff;
+        }
+
+        .bubble.rainbow {
+            animation: rainbowShift 3s ease-in-out infinite;
+        }
+
+        @keyframes rainbowShift {
+            0%, 100% { background: radial-gradient(circle at 30% 30%, #ff6b6b, #ff7e53); }
+            25% { background: radial-gradient(circle at 30% 30%, #feca57, #ff9ff3); }
+            50% { background: radial-gradient(circle at 30% 30%, #47dbfb, #0abde3); }
+            75% { background: radial-gradient(circle at 30% 30%, #1dd1a1, #10ac74); }
+        }
+
+        .floating-score {
+            position: absolute;
+            font-weight: bold;
+            font-size: 1.5rem;
+            color: white;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+            pointer-events: none;
+            animation: floatUp 1s ease-out forwards;
+            z-index: 50;
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(0) scale(0.5);
+                opacity: 0;
+            }
+            50% {
+                transform: translateY(-30px) scale(1.2);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-60px) scale(1);
+                opacity: 0;
+            }
+        }
+
+        @media (max-width: 767px) {
+            .header-content {
+                justify-content: center;
+                text-align: center;
+            }
+
+            .stats {
+                gap: 1rem;
+            }
+
+            .bubble {
+                width: 50px;
+                height: 50px;
+            }
+
+            .title {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="title">
+                <span>🫧</span>
+                <span>Digital Bubble Wrap For Mariem</span>
+            </div>
+            <div class="stats">
+                <div class="stat-item">
+                    <span class="stat-label">Popped</span>
+                    <span class="stat-value" id="popCount">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Combo</span>
+                    <span class="stat-value" id="comboCount">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Best</span>
+                    <span class="stat-value" id="bestCombo">0</span>
+                </div>
+            </div>
+            <div class="controls">
+                <div class="style-selector">
+                    <button class="style-btn active" data-style="classic">Classic</button>
+                    <button class="style-btn" data-style="glass">Glass</button>
+                    <button class="style-btn" data-style="neon">Neon</button>
+                    <button class="style-btn" data-style="rainbow">Rainbow</button>
+                </div>
+                <button class="btn" id="resetBtn">Reset All</button>
+                <button class="btn" id="soundBtn">🔊 Sound On</button>
+            </div>
+        </div>
+    </header>
+
+    <div class="combo-indicator" id="comboIndicator"></div>
+
+    <main class="bubble-container">
+        <div class="bubble-wrap" id="bubbleWrap"></div>
+    </main>
+
+    <script>
+        class BubbleWrapGame {
+            constructor() {
+                this.popCount = 0;
+                this.comboCount = 0;
+                this.bestCombo = 0;
+                this.lastPopTime = 0;
+                this.comboTimeout = null;
+                this.soundEnabled = true;
+                this.currentStyle = 'classic';
+                this.audioContext = null;
+                this.init();
+            }
+
+            init() {
+                this.setupAudio();
+                this.createBubbles();
+                this.attachEventListeners();
+                this.loadStats();
+            }
+
+            setupAudio() {
+                // Initialize Web Audio API for sound effects
+                this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+
+            playPopSound(frequency = 700) {
+                if (!this.soundEnabled || !this.audioContext) return;
+
+                const oscillator = this.audioContext.createOscillator();
+                const gainNode = this.audioContext.createGain();
+
+                oscillator.connect(gainNode);
+                gainNode.connect(this.audioContext.destination);
+
+                oscillator.frequency.value = frequency;
+                oscillator.type = 'sine';
+
+                gainNode.gain.setValueAtTime(0.3, this.audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, this.audioContext.currentTime + 0.1);
+
+                oscillator.start(this.audioContext.currentTime);
+                oscillator.stop(this.audioContext.currentTime + 0.1);
+            }
+
+            createBubbles() {
+                const bubbleWrap = document.getElementById('bubbleWrap');
+                bubbleWrap.innerHTML = '';
+                
+                const cols = window.innerWidth > 767 ? 12 : 7;
+                const rows = window.innerWidth > 767 ? 7 : 6;
+                
+                bubbleWrap.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+                
+                for (let i = 0; i < rows * cols; i++) {
+                    const bubble = document.createElement('div');
+                    bubble.className = `bubble ${this.currentStyle}`;
+                    bubble.dataset.index = i;
+                    bubble.addEventListener('click', (e) => this.popBubble(e, bubble));
+                    bubbleWrap.appendChild(bubble);
+                }
+            }
+
+            popBubble(event, bubble) {
+                if (bubble.classList.contains('popped') || bubble.classList.contains('popping')) return;
+
+                // Add popping animation
+                bubble.classList.add('popping');
+                
+                // Update combo
+                const currentTime = Date.now();
+                if (currentTime - this.lastPopTime < 1000) {
+                    this.comboCount++;
+                    if (this.comboCount > this.bestCombo) {
+                        this.bestCombo = this.comboCount;
+                        document.getElementById('bestCombo').textContent = this.bestCombo;
+                    }
+                    if (this.comboCount >= 5) {
+                        this.showComboIndicator();
+                    }
+                } else {
+                    this.comboCount = 1;
+                }
+                this.lastPopTime = currentTime;
+
+                // Update stats
+                this.popCount++;
+                document.getElementById('popCount').textContent = this.popCount;
+                document.getElementById('comboCount').textContent = this.comboCount;
+
+                // Play sound with varying pitch based on combo
+                const pitch = 700 + (this.comboCount * 50);
+                this.playPopSound(pitch);
+
+                // Create particles
+                this.createParticles(event.pageX, event.pageY);
+
+                // Show floating score
+                this.showFloatingScore(event.pageX, event.pageY, this.comboCount);
+
+                // Clear combo timeout
+                clearTimeout(this.comboTimeout);
+                this.comboTimeout = setTimeout(() => {
+                    this.comboCount = 0;
+                    document.getElementById('comboCount').textContent = 0;
+                }, 1000);
+
+                // Mark as popped
+                setTimeout(() => {
+                    bubble.classList.add('popped');
+                    bubble.classList.remove('popping');
+                    
+                    // Regenerate bubble after delay
+                    setTimeout(() => {
+                        bubble.classList.remove('popped');
+                        bubble.classList.add('regenerating');
+                        setTimeout(() => {
+                            bubble.classList.remove('regenerating');
+                        }, 500);
+                    }, 2000);
+                }, 300);
+
+                // Save stats
+                this.saveStats();
+            }
+
+            createParticles(x, y) {
+                for (let i = 0; i < 6; i++) {
+                    const particle = document.createElement('div');
+                    particle.className = 'particle';
+                    
+                    const angle = (Math.PI * 2 * i) / 6;
+                    const velocity = 50 + Math.random() * 50;
+                    const xOffset = Math.cos(angle) * velocity;
+                    const yOffset = Math.sin(angle) * velocity;
+                    
+                    particle.style.setProperty('--x', `${xOffset}px`);
+                    particle.style.setProperty('--y', `${yOffset}px`);
+                    particle.style.left = `${x}px`;
+                    particle.style.top = `${y}px`;
+                    
+                    document.body.appendChild(particle);
+                    
+                    setTimeout(() => particle.remove(), 700);
+                }
+            }
+
+            showFloatingScore(x, y, combo) {
+                const score = document.createElement('div');
+                score.className = 'floating-score';
+                score.textContent = combo > 1 ? `+${combo * 10}` : '+10';
+                score.style.left = `${x}px`;
+                score.style.top = `${y}px`;
+                
+                if (combo >= 10) {
+                    score.style.color = '#FFD700';
+                    score.style.fontSize = '2rem';
+                } else if (combo >= 5) {
+                    score.style.color = '#FF69B4';
+                    score.style.fontSize = '1.7rem';
+                }
+                
+                document.body.appendChild(score);
+                setTimeout(() => score.remove(), 1000);
+            }
+
+            showComboIndicator() {
+                const indicator = document.getElementById('comboIndicator');
+                indicator.textContent = `${this.comboCount}x COMBO!`;
+                indicator.classList.remove('combo-active');
+                void indicator.offsetWidth; // Trigger reflow
+                indicator.classList.add('combo-active');
+            }
+
+            changeStyle(style) {
+                this.currentStyle = style;
+                const bubbles = document.querySelectorAll('.bubble');
+                bubbles.forEach(bubble => {
+                    bubble.className = `bubble ${style}`;
+                    if (bubble.classList.contains('popped')) {
+                        bubble.classList.add('popped');
+                    }
+                });
+            }
+
+            reset() {
+                this.popCount = 0;
+                this.comboCount = 0;
+                document.getElementById('popCount').textContent = 0;
+                document.getElementById('comboCount').textContent = 0;
+                this.createBubbles();
+                this.saveStats();
+            }
+
+            saveStats() {
+                localStorage.setItem('bubbleWrapStats', JSON.stringify({
+                    popCount: this.popCount,
+                    bestCombo: this.bestCombo
+                }));
+            }
+
+            loadStats() {
+                const stats = localStorage.getItem('bubbleWrapStats');
+                if (stats) {
+                    const parsed = JSON.parse(stats);
+                    this.popCount = parsed.popCount || 0;
+                    this.bestCombo = parsed.bestCombo || 0;
+                    document.getElementById('popCount').textContent = this.popCount;
+                    document.getElementById('bestCombo').textContent = this.bestCombo;
+                }
+            }
+
+            attachEventListeners() {
+                // Reset button
+                document.getElementById('resetBtn').addEventListener('click', () => {
+                    if (confirm('Reset all statistics and bubbles?')) {
+                        this.reset();
+                    }
+                });
+
+                // Sound toggle
+                document.getElementById('soundBtn').addEventListener('click', (e) => {
+                    this.soundEnabled = !this.soundEnabled;
+                    e.target.textContent = this.soundEnabled ? '🔊 Sound On' : '🔇 Sound Off';
+                });
+
+                // Style buttons
+                document.querySelectorAll('.style-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        document.querySelectorAll('.style-btn').forEach(b => b.classList.remove('active'));
+                        e.target.classList.add('active');
+                        this.changeStyle(e.target.dataset.style);
+                    });
+                });
+
+                // Window resize
+                window.addEventListener('resize', () => {
+                    clearTimeout(this.resizeTimeout);
+                    this.resizeTimeout = setTimeout(() => this.createBubbles(), 250);
+                });
+
+                // Keyboard shortcuts
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'r' || e.key === 'R') {
+                        this.reset();
+                    } else if (e.key === 's' || e.key === 'S') {
+                        this.soundEnabled = !this.soundEnabled;
+                        document.getElementById('soundBtn').textContent = this.soundEnabled ? '🔊 Sound On' : '🔇 Sound Off';
+                    }
+                });
+            }
+        }
+
+        // Initialize the game when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            const game = new BubbleWrapGame();
+            
+            // Add some initial bubbles animation
+            setTimeout(() => {
+                const bubbles = document.querySelectorAll('.bubble');
+                bubbles.forEach((bubble, index) => {
+                    setTimeout(() => {
+                        bubble.style.animation = 'regenerate 0.5s ease-out';
+                    }, index * 20);
+                });
+            }, 100);
+        });
+    </script>
+</body>
+</html>
